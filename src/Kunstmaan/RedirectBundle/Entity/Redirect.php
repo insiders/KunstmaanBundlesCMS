@@ -60,7 +60,16 @@ class Redirect extends AbstractEntity
      *
      * @ORM\Column(name="origin_prefix", type="string", length=255, nullable=true, insertable: false, updatable: false, options={"default":null})
      */
-    #[ORM\Column(name: 'origin_prefix', type: 'string', length: 255, nullable: true, insertable: false, updatable: false, options: ['default' => null])]
+    #[ORM\Column(
+        name: 'origin_prefix',
+        type: 'string',
+        length: 255,
+        nullable: true,
+        insertable: false,
+        updatable: false,
+        columnDefinition: 'VARCHAR(255) GENERATED ALWAYS AS (LEFT(origin_pattern, 255)) STORED',
+        generated: 'ALWAYS',
+    )]
     private $originPrefix = null;
 
     /**
