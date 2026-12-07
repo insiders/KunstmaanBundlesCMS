@@ -17,6 +17,7 @@ class KunstmaanFormExtension extends Extension implements PrependExtensionInterf
 
         $container->setParameter('kunstmaan_form.deletable_formsubmissions', $config['deletable_formsubmissions']);
         $container->setParameter('kunstmaan_form.web_root', $config['web_root']);
+        $container->setParameter('kunstmaan_form.file_upload.allowed_extensions', $config['file_upload']['allowed_extensions']);
 
         $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $loader->load('services.yml');
