@@ -19,6 +19,19 @@ class Configuration implements ConfigurationInterface
                     ->defaultValue('%kernel.project_dir%/public')
                     ->cannotBeEmpty()
                 ->end()
+                ->arrayNode('file_upload')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('allowed_extensions')
+                            ->info('Allow-list of file extensions that can be uploaded through the form page file field.')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([
+                                'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'csv', 'rtf', 'zip',
+                                'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'jxl',
+                            ])
+                        ->end()
+                    ->end()
+                ->end()
             ->end()
         ;
 

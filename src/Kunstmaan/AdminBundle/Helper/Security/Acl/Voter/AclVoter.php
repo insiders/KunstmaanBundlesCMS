@@ -18,6 +18,48 @@ use Symfony\Component\Security\Acl\Model\SecurityIdentityRetrievalStrategyInterf
 use Symfony\Component\Security\Acl\Permission\PermissionMapInterface;
 use Symfony\Component\Security\Acl\Voter\AclVoter as BaseAclVoter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+
+if (class_exists(\Symfony\Component\Security\Core\Security::class)) {
+    /**
+     * Symfony 6 support
+     *
+     * @internal
+     */
+    trait AclVoterTrait
+    {
+        public function vote(TokenInterface $token, $subject, array $attributes): int
+        {
+            return $this->doVote($token, $subject, $attributes);
+        }
+    }
+} elseif (method_exists(TokenInterface::class, 'eraseCredentials')) {
+    /**
+     * Symfony 7 support
+     *
+     * @internal
+     */
+    trait AclVoterTrait
+    {
+        public function vote(TokenInterface $token, mixed $subject, array $attributes/* , ?Vote $vote = null */): int
+        {
+            return $this->doVote($token, $subject, $attributes, 3 < \func_num_args() ? func_get_arg(3) : null);
+        }
+    }
+} else {
+    /**
+     * Symfony 8 support
+     *
+     * @internal
+     */
+    trait AclVoterTrait
+    {
+        public function vote(TokenInterface $token, mixed $subject, array $attributes, ?Vote $vote = null): int
+        {
+            return $this->doVote($token, $subject, $attributes, $vote);
+        }
+    }
+}
 
 /**
  * This voter can be used as a base class for implementing your own permissions.
@@ -26,6 +68,8 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
  */
 class AclVoter extends BaseAclVoter
 {
+    use AclVoterTrait;
+
     /** @var bool */
     private $permissionsEnabled;
 
@@ -35,16 +79,8 @@ class AclVoter extends BaseAclVoter
         $this->permissionsEnabled = $permissionsEnabled;
     }
 
-    public function vote(TokenInterface $token, $object, array $attributes/*, ?Vote $vote = null*/): int
+    private function doVote(TokenInterface $token, $subject, array $attributes, /* ?Vote */ $vote = null): int
     {
-        // NEXT_MAJOR: Remove this when Symfony <7.3 support is removed.
-        $vote = null;
-        if (3 < \func_num_args()) {
-            $vote = func_get_arg(3);
-        } else if (class_exists(Vote::class)) {
-            $vote = new Vote();
-        }
-
         $attributeIsSupported = false;
         foreach ($attributes as $attribute) {
             if ($this->supportsAttribute($attribute)) {
@@ -62,6 +98,6 @@ class AclVoter extends BaseAclVoter
             return self::ACCESS_ABSTAIN;
         }
 
-        return parent::vote($token, $object, $attributes, $vote);
+        return parent::vote($token, $subject, $attributes, $vote);
     }
 }
